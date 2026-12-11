@@ -1,0 +1,15 @@
+6. DOCKER (BR-SRV)
+
+apt-get install -y docker-engine docker-compose-v2
+systemctl enable --now docker.service
+mount /dev/sr0 /mnt/
+docker load < /mnt/docker/site_latest.tar
+docker load < /mnt/docker/mariadb_latest.tar
+
+# файл /root/compose.yaml — см. команды.md
+
+cd /root
+docker compose up -d
+docker compose ps
+curl -sI http://localhost:8080 | head -1
+# HQ-CLI: http://10.20.20.2:8080 — 3 записи; reboot; docker ps

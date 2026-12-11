@@ -1,0 +1,33 @@
+5. ANSIBLE (BR-SRV)
+
+apt-get update && apt-get install -y ansible sshpass
+
+# /etc/ansible/hosts
+[hosts]
+HQ-SRV ansible_host=10.10.100.2 ansible_user=sshuser ansible_password=P@ssw0rd ansible_port=2027
+HQ-CLI ansible_host=10.10.200.2 ansible_user=user ansible_password=resu
+HQ-RTR ansible_host=10.10.10.1 ansible_user=net_admin ansible_password=P@ssw0rd ansible_connection=network_cli ansible_network_os=ios
+BR-RTR ansible_host=10.20.10.1 ansible_user=net_admin ansible_password=P@ssw0rd ansible_connection=network_cli ansible_network_os=ios
+[all:vars]
+ansible_python_interpreter=/usr/bin/python3
+
+# /etc/ansible/ansible.cfg
+[defaults]
+inventory = /etc/ansible/hosts
+host_key_checking = False
+
+ansible-galaxy collection install ansible.netcommon
+ansible-galaxy collection install cisco.ios
+apt-get install -y python3-module-pip
+pip3 install ansible-pylibssh
+
+# на HQ-RTR и BR-RTR:
+enable
+configure terminal
+security none
+write memory
+
+# на HQ-CLI при отказе ssh:
+systemctl enable --now sshd
+
+ansible all -m ping

@@ -1,0 +1,23 @@
+1в–1г. HQ-CLI В ДОМЕН + SUDO
+
+nmcli -t -f NAME,DEVICE con show --active
+nmcli con mod "<имя>" ipv4.ignore-auto-dns yes ipv4.dns 10.20.20.2 ipv4.dns-search au-team.irpo
+nmcli con up "<имя>"
+host au-team.irpo
+
+apt-get update && apt-get install -y task-auth-ad-sssd
+# GUI: Аутентификация → AD au-team.irpo / AU-TEAM / hq-cli → SSSD → Administrator / P@ssw0rd
+reboot
+
+apt-get install -y libnss-role
+control libnss-role
+roleadd hq wheel
+sed -i '/^## Groups of commands/a Cmnd_Alias SHELLCMD = /bin/cat, /bin/grep, /usr/bin/id' /etc/sudoers
+sed -i -E 's/^#?[[:space:]]*WHEEL_USERS[[:space:]]+ALL=\(ALL:ALL\)[[:space:]]+ALL[[:space:]]*$/WHEEL_USERS ALL=(ALL:ALL) SHELLCMD/' /etc/sudoers
+visudo -c
+
+# от hquser1:
+sudo id
+sudo cat /etc/hosts
+sudo grep '127.0.0.1' /etc/hosts
+sudo su -

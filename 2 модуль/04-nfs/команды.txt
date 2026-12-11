@@ -1,0 +1,19 @@
+3. NFS (В ОТЧЁТ)
+
+HQ-SRV
+apt-get install -y nfs-server nfs-utils
+mkdir /raid/nfs
+chmod 777 /raid/nfs
+echo "/raid/nfs		10.10.200.0/28(rw,no_root_squash)" >> /etc/exports
+exportfs -arv
+systemctl enable --now nfs-server
+
+HQ-CLI
+apt-get install -y nfs-utils nfs-clients
+mkdir -p /mnt/nfs
+chmod -R 777 /mnt/nfs
+echo "10.10.100.2:/raid/nfs		/mnt/nfs		nfs		defaults		0		0" >> /etc/fstab
+mount -av
+touch /mnt/nfs/test.txt
+
+# отчёт: cat /etc/exports; exportfs -v; df -h /raid; df -h /mnt/nfs

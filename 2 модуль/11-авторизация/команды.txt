@@ -1,0 +1,14 @@
+10. WEB AUTH (ISP)
+
+apt-get install -y apache2
+htpasswd -bc /etc/nginx/.htpasswd WEB 'P@ssw0rd'
+
+# в location / web.au-team.irpo:
+# auth_basic "Restricted area";
+# auth_basic_user_file /etc/nginx/.htpasswd;
+
+nginx -t
+systemctl restart nginx
+
+curl -sI -H "Host: web.au-team.irpo" http://localhost | head -n 1
+curl -sI -u WEB:'P@ssw0rd' -H "Host: web.au-team.irpo" http://localhost | head -n 1

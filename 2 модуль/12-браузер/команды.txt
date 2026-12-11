@@ -1,0 +1,6 @@
+11. ЯНДЕКС БРАУЗЕР (HQ-CLI) — В ОТЧЁТ
+
+apt-get update
+apt-get install -y yandex-browser-stable
+rpm -q yandex-browser-stable
+# Меню → Яндекс Браузер

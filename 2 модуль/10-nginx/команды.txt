@@ -1,0 +1,11 @@
+9. NGINX PROXY (ISP)
+
+apt-get install -y nginx
+# файл /etc/nginx/sites-available.d/default.conf — см. команды.md
+ln -s /etc/nginx/sites-available.d/default.conf /etc/nginx/sites-enabled.d/
+nginx -t
+systemctl enable --now nginx
+
+HQ-CLI
+echo "172.16.1.1		web.au-team.irpo" >> /etc/hosts
+echo "172.16.2.1		docker.au-team.irpo" >> /etc/hosts

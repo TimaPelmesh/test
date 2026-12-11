@@ -1,0 +1,53 @@
+BR-SRV — Модуль 2
+Samba DC, ansible, Docker, chrony. Адрес 10.20.20.2/28. Пароль P@ssw0rd, ssh 2027.
+
+0. СВЕРКА
+ip -c -br a
+hostname -f
+ping -c2 10.10.100.2
+ping -c2 172.16.1.1
+apt-get update
+
+1. SAMBA DC
+apt-get update && apt-get install -y task-samba-dc
+for service in smb nmb krb5kdc slapd bind; do systemctl disable $service; systemctl stop $service; done
+rm -f /etc/samba/smb.conf
+rm -rf /var/lib/samba /var/cache/samba
+mkdir -p /var/lib/samba/sysvol
+samba-tool domain provision --realm=AU-TEAM.IRPO --domain=AU-TEAM --server-role=dc --dns-backend=SAMBA_INTERNAL --option="dns forwarder=10.10.100.2" --adminpass='P@ssw0rd'
+cp /var/lib/samba/private/krb5.conf /etc/krb5.conf
+systemctl enable --now samba
+cp /etc/net/ifaces/ens3/resolv.conf /root/resolv.conf.bak
+{ echo "nameserver 127.0.0.1"; cat /root/resolv.conf.bak; echo "search au-team.irpo"; } > /etc/net/ifaces/ens3/resolv.conf
+systemctl restart network
+samba-tool domain info 127.0.0.1
+smbclient -L 127.0.0.1 -U administrator
+kinit Administrator@AU-TEAM.IRPO
+
+2. ПОЛЬЗОВАТЕЛИ
+samba-tool group add hq
+for i in 1 2 3 4 5; do samba-tool user add hquser$i P@ssw0rd; samba-tool user setexpiry hquser$i --noexpiry; samba-tool group addmembers hq hquser$i; done
+
+3. CHRONY (после ISP)
+apt-get install -y chrony
+sed -i 's/^pool /#pool /' /etc/chrony.conf
+echo "server 172.16.2.1 iburst" >> /etc/chrony.conf
+systemctl enable --now chronyd
+systemctl restart chronyd
+
+4. ANSIBLE
+apt-get update && apt-get install -y ansible sshpass
+# hosts + ansible.cfg — см. br-srv.md / 06-ansible
+ansible-galaxy collection install ansible.netcommon
+ansible-galaxy collection install cisco.ios
+pip3 install ansible-pylibssh
+ansible all -m ping
+
+5. DOCKER
+apt-get install -y docker-engine docker-compose-v2
+systemctl enable --now docker.service
+mount /dev/sr0 /mnt/
+docker load < /mnt/docker/site_latest.tar
+docker load < /mnt/docker/mariadb_latest.tar
+# /root/compose.yaml — см. 07-docker
+cd /root && docker compose up -d

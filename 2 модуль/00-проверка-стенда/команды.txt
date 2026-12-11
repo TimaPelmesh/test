@@ -1,0 +1,16 @@
+0. ПРОВЕРКА СТЕНДА
+Пароль P@ssw0rd, ssh порт 2027. Модуль 1 не повторять.
+
+BR-SRV
+ip -c -br a
+hostname -f
+ping -c2 10.10.100.2
+ping -c2 172.16.1.1
+apt-get update
+
+HQ-SRV
+ip -c -br a
+lsblk
+
+HQ-CLI
+ip -c -br a

@@ -1,0 +1,35 @@
+4. ВРЕМЯ (chrony)
+
+ISP
+apt-get install -y chrony
+sed -i 's/^pool /#pool /' /etc/chrony.conf
+echo "server ntp5.ntp-servers.net iburst prefer minstratum 4" >> /etc/chrony.conf
+echo "local stratum 5" >> /etc/chrony.conf
+echo "allow 0.0.0.0/0" >> /etc/chrony.conf
+systemctl enable --now chronyd
+systemctl restart chronyd
+chronyc sources
+chronyc tracking
+
+HQ-SRV / HQ-CLI
+apt-get install -y chrony
+sed -i 's/^pool /#pool /' /etc/chrony.conf
+echo "server 172.16.1.1 iburst" >> /etc/chrony.conf
+systemctl enable --now chronyd
+systemctl restart chronyd
+chronyc sources
+
+BR-SRV
+apt-get install -y chrony
+sed -i 's/^pool /#pool /' /etc/chrony.conf
+echo "server 172.16.2.1 iburst" >> /etc/chrony.conf
+systemctl enable --now chronyd
+systemctl restart chronyd
+chronyc sources
+
+BR-RTR
+enable
+configure terminal
+ntp server 172.16.2.1
+write memory
+show ntp status

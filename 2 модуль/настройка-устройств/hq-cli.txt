@@ -1,0 +1,47 @@
+HQ-CLI — Модуль 2
+Домен, NFS, chrony, hosts, Яндекс Браузер. DHCP 10.10.200.0/28.
+
+0. СВЕРКА
+ip -c -br a
+
+1. ДОМЕН
+nmcli -t -f NAME,DEVICE con show --active
+nmcli con mod "<имя>" ipv4.ignore-auto-dns yes ipv4.dns 10.20.20.2 ipv4.dns-search au-team.irpo
+nmcli con up "<имя>"
+host au-team.irpo
+apt-get update && apt-get install -y task-auth-ad-sssd
+# GUI AD → reboot
+
+2. SUDO
+apt-get install -y libnss-role
+control libnss-role
+roleadd hq wheel
+# Cmnd_Alias SHELLCMD + WHEEL_USERS — см. hq-cli.md
+visudo -c
+
+3. NFS
+apt-get install -y nfs-utils nfs-clients
+mkdir -p /mnt/nfs
+chmod -R 777 /mnt/nfs
+echo "10.10.100.2:/raid/nfs		/mnt/nfs		nfs		defaults		0		0" >> /etc/fstab
+mount -av
+touch /mnt/nfs/test.txt
+
+4. CHRONY
+apt-get install -y chrony
+sed -i 's/^pool /#pool /' /etc/chrony.conf
+echo "server 172.16.1.1 iburst" >> /etc/chrony.conf
+systemctl enable --now chronyd
+systemctl restart chronyd
+
+5. SSHD
+systemctl enable --now sshd
+
+6. HOSTS
+echo "172.16.1.1		web.au-team.irpo" >> /etc/hosts
+echo "172.16.2.1		docker.au-team.irpo" >> /etc/hosts
+
+7. ЯНДЕКС БРАУЗЕР
+apt-get update
+apt-get install -y yandex-browser-stable
+rpm -q yandex-browser-stable

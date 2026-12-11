@@ -1,0 +1,32 @@
+ISP — Модуль 2
+chrony stratum 5, nginx, auth WEB. Адреса 172.16.1.1 / 172.16.2.1.
+
+1. CHRONY
+apt-get install -y chrony
+sed -i 's/^pool /#pool /' /etc/chrony.conf
+echo "server ntp5.ntp-servers.net iburst prefer minstratum 4" >> /etc/chrony.conf
+echo "local stratum 5" >> /etc/chrony.conf
+echo "allow 0.0.0.0/0" >> /etc/chrony.conf
+systemctl enable --now chronyd
+systemctl restart chronyd
+chronyc tracking
+
+2. ПРОВЕРКА NAT
+curl http://172.16.1.2:8080 | head -n 12
+curl http://172.16.2.2:8080 | head -n 12
+ssh -p 2027 sshuser@172.16.1.2
+ssh -p 2027 sshuser@172.16.2.2
+
+3. NGINX
+apt-get install -y nginx
+# default.conf — см. 10-nginx
+ln -s /etc/nginx/sites-available.d/default.conf /etc/nginx/sites-enabled.d/
+nginx -t
+systemctl enable --now nginx
+
+4. AUTH
+apt-get install -y apache2
+htpasswd -bc /etc/nginx/.htpasswd WEB 'P@ssw0rd'
+# auth_basic в location web.au-team.irpo
+nginx -t
+systemctl restart nginx

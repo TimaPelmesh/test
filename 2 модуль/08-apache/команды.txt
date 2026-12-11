@@ -1,0 +1,21 @@
+7. APACHE + MARIADB (HQ-SRV) — В ОТЧЁТ
+
+apt-get install -y lamp-server
+mount /dev/sr0 /mnt/
+cp /mnt/web/index.php /var/www/html/
+cp -r /mnt/web/images /var/www/html/
+cp /mnt/web/logo.png /var/www/html/
+rm -f /var/www/html/index.html
+
+systemctl enable --now mariadb
+mariadb -u root -e "CREATE DATABASE webdb; CREATE USER 'web'@'localhost' IDENTIFIED BY 'P@ssw0rd'; GRANT ALL PRIVILEGES ON webdb.* TO 'web'@'localhost' WITH GRANT OPTION; FLUSH PRIVILEGES;"
+
+cp /mnt/web/dump.sql /root/
+file /root/dump.sql
+iconv -f UTF-16LE -t UTF-8 /root/dump.sql -o /root/dump_new.sql
+mariadb -u web -pP@ssw0rd -D webdb < /root/dump_new.sql
+
+# в index.php: localhost / web / P@ssw0rd / webdb
+systemctl enable --now httpd2
+curl -s http://localhost | head -n 5
+# браузер HQ-CLI: http://10.10.100.2

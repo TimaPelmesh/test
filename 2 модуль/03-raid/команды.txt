@@ -1,0 +1,14 @@
+2. RAID 0 (HQ-SRV)
+
+apt-get install -y mdadm
+mdadm --create --verbose /dev/md0 -l 0 -n 2 /dev/sdb /dev/sdc
+mdadm --detail --scan --verbose | tee -a /etc/mdadm.conf
+mkfs.ext4 /dev/md0
+mkdir /raid
+echo "/dev/md0		/raid		ext4		defaults		0		0" >> /etc/fstab
+mount -av
+
+cat /proc/mdstat
+lsblk
+blkid /dev/md0
+df -h

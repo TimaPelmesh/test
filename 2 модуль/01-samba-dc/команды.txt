@@ -1,0 +1,30 @@
+1а–1б. SAMBA DC + ПОЛЬЗОВАТЕЛИ (BR-SRV)
+
+apt-get update && apt-get install -y task-samba-dc
+for service in smb nmb krb5kdc slapd bind; do systemctl disable $service; systemctl stop $service; done
+rm -f /etc/samba/smb.conf
+rm -rf /var/lib/samba /var/cache/samba
+mkdir -p /var/lib/samba/sysvol
+
+samba-tool domain provision --realm=AU-TEAM.IRPO --domain=AU-TEAM --server-role=dc --dns-backend=SAMBA_INTERNAL --option="dns forwarder=10.10.100.2" --adminpass='P@ssw0rd'
+
+cp /var/lib/samba/private/krb5.conf /etc/krb5.conf
+systemctl enable --now samba
+
+cp /etc/net/ifaces/ens3/resolv.conf /root/resolv.conf.bak
+{ echo "nameserver 127.0.0.1"; cat /root/resolv.conf.bak; echo "search au-team.irpo"; } > /etc/net/ifaces/ens3/resolv.conf
+systemctl restart network
+
+samba-tool domain info 127.0.0.1
+smbclient -L 127.0.0.1 -U administrator
+kinit Administrator@AU-TEAM.IRPO
+klist
+apt-get install -y bind-utils
+host au-team.irpo
+host -t SRV _kerberos._udp.au-team.irpo.
+host -t SRV _ldap._tcp.au-team.irpo.
+host br-srv.au-team.irpo.
+
+samba-tool group add hq
+for i in 1 2 3 4 5; do samba-tool user add hquser$i P@ssw0rd; samba-tool user setexpiry hquser$i --noexpiry; samba-tool group addmembers hq hquser$i; done
+samba-tool group listmembers hq
